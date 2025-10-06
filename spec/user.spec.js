@@ -26,4 +26,41 @@ describe("user routes", () => {
     expect(res.status).toBe(200)
     expect(res.body.data).toBeDefined()
   });
+  /*Search */
+
+    it("GET /user/search :should return 200 and the correct user when found", async () => {
+    const res = await testAgent.get(`/user/search?name=${user.name}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data).toBeDefined();
+    expect(res.body.data.name).toBe(user.name);
+    expect(res.body.data.email).toBe(user.email);
+  });
+
+  it("GET /user/search :should return 404 when user not found", async () => {
+    const res = await testAgent.get("/user/search?name=NonExistingUser");
+
+    expect(res.status).toBe(404);
+    expect(res.body.message).toContain("There is no user with name");
+  });
+
+  it("GET /user/:id :should return 200 and correct user data", async () => {
+    
+    const allUsers = await testAgent.get("/user/");
+    const userId = allUsers.body.data[0]._id;
+
+    const res = await testAgent.get(`/user/${userId}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data).toBeDefined();
+    expect(res.body.data.name).toBe(user.name);
+  });
+
+  it("GET /user/:id :should return 404 if user id does not exist", async () => {
+    const res = await testAgent.get("/user/615f0b6e5f5f5f5f5f5f5f5f"); 
+    expect(res.status).toBe(404);
+    expect(res.body.message).toContain("there is no user with id=");
+  });
+
+
 });

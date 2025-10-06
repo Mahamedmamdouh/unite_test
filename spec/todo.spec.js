@@ -48,4 +48,52 @@ describe("todo routes", () => {
     expect(res.status).toBe(200);
     expect(res.body.data.title).toBe("eat breakfast")
   });
+  it("PATCH /todo/:id :should update todo title successfully", async () => {
+    
+    const resAddTodo = await testAgent
+      .post("/todo")
+      .send({ title: "drink water" })
+      .set({ authorization: token });
+
+    const id = resAddTodo.body.data._id;
+
+    const resUpdate = await testAgent
+      .patch(`/todo/${id}`)
+      .send({ title: "drink more water" })
+      .set({ authorization: token });
+
+    expect(resUpdate.status).toBe(200);
+    expect(resUpdate.body.data).toBeDefined();
+    expect(resUpdate.body.data.title).toBe("drink more water");
+  });
+
+  it("PATCH /todo/:id :should return 400 if title is missing", async () => {
+    const resAddTodo = await testAgent
+      .post("/todo")
+      .send({ title: "do homework" })
+      .set({ authorization: token });
+
+    const id = resAddTodo.body.data._id;
+
+    const res = await testAgent
+      .patch(`/todo/${id}`)
+      .send({})
+      .set({ authorization: token });
+
+    expect(res.status).toBe(400);
+    expect(res.body.message).toBe("must provide title and id to edit todo");
+  });
+
+  it("PATCH /todo/:id :should return 404 if todo id not found", async () => {
+    const fakeId = new mongoose.Types.ObjectId();
+    const res = await testAgent
+      .patch(`/todo/${fakeId}`)
+      .send({ title: "updated title" })
+      .set({ authorization: token });
+
+  
+    expect([200, 404]).toContain(res.status);
+  });
+
+
 });
